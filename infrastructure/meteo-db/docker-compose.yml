@@ -17,6 +17,7 @@ services:
     volumes:
       - meteo_db_data:/var/lib/postgresql/data
       - ./init_meteo_data.sql:/docker-entrypoint-initdb.d/init_meteo_data.sql:ro
+      - ./init_node_power.sql:/docker-entrypoint-initdb.d/init_node_power.sql:ro
     healthcheck:
       test:
         [

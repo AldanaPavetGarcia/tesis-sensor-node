@@ -9,6 +9,7 @@
 void MqttService::begin(const String& lastWillPayload) {
   sensorTopic_ = String(AppConfig::SENSOR_TOPIC_PREFIX) + AppConfig::NODE_ID;
   statusTopic_ = String(AppConfig::STATUS_TOPIC_PREFIX) + AppConfig::NODE_ID;
+  powerTopic_ = String(AppConfig::POWER_TOPIC_PREFIX) + AppConfig::NODE_ID;
 
   mqttClient_.begin(Secrets::MQTT_HOST, AppConfig::MQTT_PORT, networkClient_);
   mqttClient_.setOptions(30, false, 2'000);  // keepalive, sesión persistente, timeout
@@ -46,18 +47,43 @@ bool MqttService::connected() {
 }
 
 bool MqttService::publishMeasurement(const String& payload) {
+  // retained=false: una medición histórica no debe quedar como estado permanente.
+  return publishTo(sensorTopic_, payload);
+}
+
+bool MqttService::publishPower(const String& payload) {
+  // Igual que las mediciones: QoS 1 y sin retained. El historial queda en la
+  // base de datos; el último estado lo resuelve Grafana con la consulta.
+  return publishTo(powerTopic_, payload);
+}
+
+void MqttService::announceAndDisconnect(const char* status) {
+  if (!connected()) {
+    return;
+  }
+
+  publishStatus(status);
+
+  // Da tiempo a que salga el PUBACK antes de cerrar la sesión.
+  const uint32_t startedAt = millis();
+  while (millis() - startedAt < 300) {
+    mqttClient_.loop();
+    delay(10);
+  }
+  mqttClient_.disconnect();
+}
+
+bool MqttService::publishTo(const String& topic, const String& payload) {
   if (!connected()) {
     Serial.println("[MQTT] No se publicó: el cliente no está conectado.");
     return false;
   }
 
-  // retained=false: una medición histórica no debe quedar como estado permanente.
   // qos=1: el broker confirma la recepción al publicador.
-  const bool published =
-      mqttClient_.publish(sensorTopic_, payload, false, 1);
+  const bool published = mqttClient_.publish(topic, payload, false, 1);
 
   if (published) {
-    Serial.printf("[MQTT] Publicado en %s: %s\n", sensorTopic_.c_str(),
+    Serial.printf("[MQTT] Publicado en %s: %s\n", topic.c_str(),
                   payload.c_str());
   } else {
     Serial.printf("[MQTT] Falló la publicación. Error=%d\n",

@@ -81,6 +81,9 @@ class MqttPublisher:
             retain=self._settings.mqtt_retain,
         )
 
+    def publish_power(self, payload: dict[str, Any]) -> None:
+        self._publish_json(self._settings.power_topic, payload, retain=False)
+
     def _publish_json(self, topic: str, payload: dict[str, Any], *, retain: bool) -> None:
         if not self._connected.is_set():
             deadline = time.monotonic() + self._settings.mqtt_connect_timeout_seconds

@@ -1,0 +1,175 @@
+# Alertas de energía del nodo meteorológico (Grafana Unified Alerting).
+#
+# Aparecen en Grafana > Alerting > Alert rules, carpeta "Tesis".
+# Para recibir avisos (Telegram, email, etc.) hay que crear un contact point
+# en Grafana y asignarlo en la política de notificación por defecto; no se
+# provisiona acá porque necesita credenciales propias de cada equipo.
+#
+# Cada consulta devuelve un único número: 1 = condición presente, 0 = no.
+
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: energia-nodo
+    folder: Tesis
+    interval: 1m
+    rules:
+      - uid: power-battery-critical
+        title: Pila crítica — cargar manualmente
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 3600, to: 0 }
+            datasourceUid: meteo-timescaledb
+            model:
+              refId: A
+              editorMode: code
+              rawQuery: true
+              format: table
+              rawSql: |
+                SELECT CASE WHEN battery_state = 'critical' THEN 1 ELSE 0 END AS value
+                FROM node_power_latest
+                WHERE node_id = 'lit-cordoba-01' AND source = 'real';
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0.5] }
+        noDataState: OK
+        execErrState: Error
+        for: 0m
+        labels:
+          severity: critical
+          domain: energia
+        annotations:
+          summary: La pila del nodo lit-cordoba-01 está por debajo de 3,40 V.
+          description: >-
+            El ESP32 entró en reposo para proteger la pila y sólo despierta cada
+            30 minutos. Hay que abrir la caja y cargarla por el USB del TP4056.
+            Revisar en el dashboard "Energía del nodo" si coincidió con días
+            nublados.
+
+      - uid: power-battery-low
+        title: Pila baja
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 3600, to: 0 }
+            datasourceUid: meteo-timescaledb
+            model:
+              refId: A
+              editorMode: code
+              rawQuery: true
+              format: table
+              rawSql: |
+                SELECT CASE WHEN battery_state = 'low' THEN 1 ELSE 0 END AS value
+                FROM node_power_latest
+                WHERE node_id = 'lit-cordoba-01' AND source = 'real';
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0.5] }
+        noDataState: OK
+        execErrState: Error
+        # Una nube pasajera no alcanza: tiene que sostenerse una hora.
+        for: 60m
+        labels:
+          severity: warning
+          domain: energia
+        annotations:
+          summary: La pila del nodo lit-cordoba-01 está por debajo de 3,60 V hace más de una hora.
+          description: >-
+            Si no se recupera con el próximo día de sol conviene cargarla
+            manualmente antes de que llegue a crítica.
+
+      - uid: power-node-silent-low-battery
+        title: Nodo sin datos con la pila baja
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 3600, to: 0 }
+            datasourceUid: meteo-timescaledb
+            model:
+              refId: A
+              editorMode: code
+              rawQuery: true
+              format: table
+              rawSql: |
+                SELECT CASE
+                         WHEN age > INTERVAL '40 minutes'
+                          AND battery_state IN ('low', 'critical') THEN 1
+                         ELSE 0
+                       END AS value
+                FROM node_power_latest
+                WHERE node_id = 'lit-cordoba-01' AND source = 'real';
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0.5] }
+        noDataState: OK
+        execErrState: Error
+        for: 0m
+        labels:
+          severity: critical
+          domain: energia
+        annotations:
+          summary: El nodo lit-cordoba-01 dejó de publicar y su última lectura de pila era baja.
+          description: >-
+            Más de 40 minutos sin datos (un ciclo de reposo crítico dura 30).
+            Lo más probable es que la pila esté agotada o por debajo de 3,30 V,
+            donde el ESP32 ya no enciende el WiFi. Cargar la pila.
+
+      - uid: power-panel-no-voltage
+        title: Panel solar sin tensión al mediodía
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 3600, to: 0 }
+            datasourceUid: meteo-timescaledb
+            model:
+              refId: A
+              editorMode: code
+              rawQuery: true
+              format: table
+              # Sólo tiene efecto si el nodo mide el panel (PANEL_SENSE_ENABLED).
+              rawSql: |
+                SELECT CASE
+                         WHEN EXTRACT(HOUR FROM now() AT TIME ZONE 'America/Argentina/Cordoba') BETWEEN 11 AND 15
+                          AND COUNT(panel_v) > 0
+                          AND MAX(panel_v) < 1.0 THEN 1
+                         ELSE 0
+                       END AS value
+                FROM node_power
+                WHERE node_id = 'lit-cordoba-01' AND source = 'real'
+                  AND time > now() - INTERVAL '30 minutes';
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0.5] }
+        noDataState: OK
+        execErrState: Error
+        for: 30m
+        labels:
+          severity: warning
+          domain: energia
+        annotations:
+          summary: El panel del nodo lit-cordoba-01 no entrega tensión en pleno día.
+          description: >-
+            Puede ser un cable cortado, el conector Superseal flojo o el panel
+            tapado. Aunque esté nublado, un panel de 6 V suele dar más de 1 V.

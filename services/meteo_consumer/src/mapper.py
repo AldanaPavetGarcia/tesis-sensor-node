@@ -1,6 +1,6 @@
 from typing import Any
 
-from .models import EnvPayloadIn
+from .models import EnvPayloadIn, PowerPayloadIn
 
 
 def meteo_row(payload: EnvPayloadIn) -> dict[str, Any]:
@@ -25,5 +25,22 @@ def meteo_row(payload: EnvPayloadIn) -> dict[str, Any]:
         # compartido. Hasta entonces env_metrics admite sensor_id NULL.
         "sensor_id": None,
 
+        "schema_version": payload.schema_version,
+    }
+
+
+def power_row(payload: PowerPayloadIn) -> dict[str, Any]:
+    """Convierte un payload de energía validado en una fila de node_power."""
+
+    metrics = payload.metrics
+
+    return {
+        "time": payload.timestamp,
+        "node_id": payload.node_id,
+        "source": payload.source,
+        "battery_v": metrics.battery_v,
+        "battery_pct": metrics.battery_pct,
+        "battery_state": metrics.battery_state,
+        "panel_v": metrics.panel_v,
         "schema_version": payload.schema_version,
     }

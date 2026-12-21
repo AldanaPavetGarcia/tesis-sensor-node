@@ -122,6 +122,9 @@ Se publican:
 
 - Mediciones: `meteo/sensor/<node_id>`.
 - Estado/LWT: `meteo/status/<node_id>`.
+- Energía simulada de la pila: `meteo/power/<node_id>` (se desactiva con
+  `POWER_ENABLED=false`). Con `CLOUDY_DAYS=3` la pila pasa por `low` y
+  `critical`; ver [`docs/control-energia.md`](../../docs/control-energia.md).
 
 Para detener el mock:
 

@@ -8,6 +8,7 @@ from .processor import MessageProcessor
 
 TOPIC_SENSOR = "meteo/sensor/+"
 TOPIC_EXTERNAL = "meteo/external/+"
+TOPIC_POWER = "meteo/power/+"
 
 
 def main() -> None:
@@ -47,11 +48,13 @@ def main() -> None:
             [
                 (TOPIC_SENSOR, mqtt_qos),
                 (TOPIC_EXTERNAL, mqtt_qos),
+                (TOPIC_POWER, mqtt_qos),
             ]
         )
 
         print(f"[MQTT] Suscripto a {TOPIC_SENSOR}")
         print(f"[MQTT] Suscripto a {TOPIC_EXTERNAL}")
+        print(f"[MQTT] Suscripto a {TOPIC_POWER}")
 
     def on_disconnect(client, userdata, disconnect_flags, reason_code, properties):
         del client, userdata, disconnect_flags, properties
@@ -64,7 +67,7 @@ def main() -> None:
     def on_message(client, userdata, message):
         del userdata
 
-        should_ack = processor.process(message.payload)
+        should_ack = processor.process(message.payload, message.topic)
 
         if should_ack:
             client.ack(message.mid, message.qos)

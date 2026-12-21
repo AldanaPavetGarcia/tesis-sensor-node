@@ -23,6 +23,20 @@ Estado/LWT:
 - `producer`: `bme280`
 - `status`: `online` u `offline`
 
+Energía (pila 18650 y panel):
+
+- Topico: `meteo/power/<node_id>`
+- QoS: 1
+- `source`: `real`
+- `producer`: `power`
+- `metrics`: `battery_v`, `battery_pct`, `battery_state` (`ok`, `low`,
+  `critical`, `unknown`) y `panel_v` (o `null`)
+
+Con la pila por debajo de 3,40 V el nodo publica el aviso, marca
+`sleeping_low_battery` en `meteo/status/<node_id>` y duerme 30 minutos.
+Detalle completo, cableado del divisor y calibración en
+[`docs/control-energia.md`](../../docs/control-energia.md).
+
 El mock BME280 utiliza el mismo esquema de mediciones, cambiando solamente
 `source` de `real` a `mock`.
 
@@ -33,6 +47,8 @@ El mock BME280 utiliza el mismo esquema de mediciones, cambiando solamente
 - SDA: GPIO 21
 - SCL: GPIO 22
 - Direccion BME280: `0x76` o `0x77`
+- Divisor de la pila (100k/100k desde B+ del TP4056): GPIO 35
+- Divisor del panel (opcional, 100k/47k): GPIO 32
 
 Los pines deben confirmarse contra la placa fisica antes de cablear.
 
@@ -50,6 +66,12 @@ Desde la raiz del repositorio:
 
 ```bash
 python -m platformio run -d firmware/esp32-bme280
+```
+
+Pruebas de la lógica de energía en la PC, sin placa:
+
+```bash
+python -m platformio test -d firmware/esp32-bme280 -e native
 ```
 
 La prueba con hardware se realizara cuando el BME280 fisico este disponible.

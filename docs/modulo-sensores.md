@@ -107,6 +107,15 @@ meteo/status/<node_id>
 
 La separación del tópico de estado ambiental evita colisiones con otros dominios, por ejemplo Starlink.
 
+### Energía del nodo
+
+```text
+meteo/power/<node_id>
+```
+
+Tensión, porcentaje estimado y estado de la pila 18650 (`producer = power`).
+Ver [`control-energia.md`](control-energia.md).
+
 ### Fuente meteorológica externa
 
 ```text

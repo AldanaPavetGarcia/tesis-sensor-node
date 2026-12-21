@@ -331,7 +331,14 @@ Los datos meteorológicos utilizan los tópicos:
 meteo/sensor/<node_id>
 meteo/external/<node_id>
 meteo/status/<node_id>
+meteo/power/<node_id>
 ```
+
+`meteo/power/` lleva la energía del nodo (pila y panel) y se guarda en la
+tabla `node_power`, separada de `env_metrics`. Si la base ya existía antes de
+este cambio, aplicar una vez `init_node_power.sql` (ver
+[`docs/control-energia.md`](../../docs/control-energia.md), sección 6). El
+dashboard "Energía del nodo" y sus alertas se cargan solos al iniciar Grafana.
 
 Para este nodo:
 

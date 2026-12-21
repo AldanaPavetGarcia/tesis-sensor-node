@@ -53,6 +53,15 @@ class Settings:
     base_pressure_hpa: float
     chaos_enabled: bool
     drop_probability: float
+    power_enabled: bool
+    battery_capacity_mah: float
+    initial_soc_pct: float
+    load_ma: float
+    sleep_ma: float
+    panel_w: float
+    panel_sense: bool
+    cloudy_days: int
+    critical_sleep_minutes: float
 
     @property
     def measurement_topic(self) -> str:
@@ -61,6 +70,10 @@ class Settings:
     @property
     def status_topic(self) -> str:
         return f"meteo/status/{self.node_id}"
+
+    @property
+    def power_topic(self) -> str:
+        return f"meteo/power/{self.node_id}"
 
     @property
     def real_wait_seconds(self) -> float:
@@ -92,4 +105,13 @@ def load_settings() -> Settings:
         base_pressure_hpa=_float("BASE_PRESSURE_HPA", 1012.0, 800.0, 1200.0),
         chaos_enabled=_bool("CHAOS_ENABLED", False),
         drop_probability=_float("DROP_PROBABILITY", 0.0, 0.0, 1.0),
+        power_enabled=_bool("POWER_ENABLED", True),
+        battery_capacity_mah=_float("BATTERY_CAPACITY_MAH", 2000.0, 1.0),
+        initial_soc_pct=_float("INITIAL_SOC_PCT", 80.0, 0.0, 100.0),
+        load_ma=_float("LOAD_MA", 80.0, 0.0),
+        sleep_ma=_float("SLEEP_MA", 10.0, 0.0),
+        panel_w=_float("PANEL_W", 3.0, 0.0),
+        panel_sense=_bool("PANEL_SENSE", False),
+        cloudy_days=_int("CLOUDY_DAYS", 0, 0),
+        critical_sleep_minutes=_float("CRITICAL_SLEEP_MINUTES", 30.0, 1.0),
     )

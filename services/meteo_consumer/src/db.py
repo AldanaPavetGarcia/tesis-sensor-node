@@ -51,6 +51,32 @@ class EnvMetric(Base):
     schema_version: Mapped[str] = mapped_column(String(16))
 
 
+class NodePower(Base):
+    """Mapeo ORM de la hypertable `node_power` (energía del nodo)."""
+
+    __tablename__ = "node_power"
+
+    time: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        primary_key=True,
+    )
+    node_id: Mapped[str] = mapped_column(
+        String(64),
+        primary_key=True,
+    )
+    source: Mapped[str] = mapped_column(
+        String(16),
+        primary_key=True,
+    )
+
+    battery_v: Mapped[float] = mapped_column(Float)
+    battery_pct: Mapped[int] = mapped_column(Integer)
+    battery_state: Mapped[str] = mapped_column(String(16))
+    panel_v: Mapped[Optional[float]] = mapped_column(Float)
+
+    schema_version: Mapped[str] = mapped_column(String(16))
+
+
 class MeteoDB:
     """Gateway de persistencia de mediciones meteorológicas."""
 
@@ -95,6 +121,21 @@ class MeteoDB:
                     "source",
                     "producer",
                 ]
+            )
+        )
+
+        with Session(self._engine) as session:
+            session.execute(stmt)
+            session.commit()
+
+    def insert_power(self, row: dict[str, Any]) -> None:
+        """Inserta una lectura de energía en node_power (idempotente)."""
+
+        stmt = (
+            pg_insert(NodePower)
+            .values(**row)
+            .on_conflict_do_nothing(
+                index_elements=["time", "node_id", "source"]
             )
         )
 
