@@ -339,6 +339,8 @@ tabla `node_power`, separada de `env_metrics`. Si la base ya existía antes de
 este cambio, aplicar una vez `init_node_power.sql` (ver
 [`docs/control-energia.md`](../../docs/control-energia.md), sección 6). El
 dashboard "Energía del nodo" y sus alertas se cargan solos al iniciar Grafana.
+Para recibir las alertas por Telegram, ver
+[`docs/alertas-telegram.md`](../../docs/alertas-telegram.md).
 
 Para este nodo:
 

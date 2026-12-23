@@ -1,0 +1,53 @@
+# Avisos de Grafana por Telegram (contact point + política + plantilla).
+#
+# No se carga mientras tenga la extensión .example: Grafana valida el
+# contact point al arrancar y, sin token, no iniciaría. Para activarlo:
+#
+#   cd infrastructure/grafana
+#   ./telegram.sh enable      # copia este archivo a provisioning/alerting/telegram.yml
+#
+# El token y el chat se leen de variables de entorno (infrastructure/meteo-db/.env),
+# nunca se escriben acá. Guía completa: docs/alertas-telegram.md
+
+apiVersion: 1
+
+templates:
+  - orgId: 1
+    name: tesis-telegram
+    template: |
+      {{ define "tesis.telegram.message" }}
+      {{- range .Alerts.Firing }}
+      {{ if eq .Labels.severity "critical" }}🔴{{ else }}🟠{{ end }} <b>{{ .Labels.alertname }}</b>
+      {{ .Annotations.summary }}
+      {{ .Annotations.description }}
+      {{ end }}
+      {{- range .Alerts.Resolved }}
+      ✅ <b>Resuelto: {{ .Labels.alertname }}</b>
+      {{ .Annotations.summary }}
+      {{ end }}
+      {{- end }}
+
+contactPoints:
+  - orgId: 1
+    name: telegram-tesis
+    receivers:
+      - uid: telegram-tesis
+        type: telegram
+        disableResolveMessage: false
+        settings:
+          bottoken: ${TELEGRAM_BOT_TOKEN}
+          chatid: "${TELEGRAM_CHAT_ID}"
+          parse_mode: HTML
+          message: '{{ template "tesis.telegram.message" . }}'
+
+# Política por defecto: todas las alertas de esta instancia de Grafana van al
+# grupo de Telegram. Ojo: reemplaza el árbol de políticas completo.
+policies:
+  - orgId: 1
+    receiver: telegram-tesis
+    group_by: ["grafana_folder", "alertname"]
+    # Espera 30 s para juntar alertas que saltan juntas en un solo mensaje.
+    group_wait: 30s
+    group_interval: 5m
+    # Si el problema sigue, recuerda cada 6 horas (pila crítica, nodo caído…).
+    repeat_interval: 6h

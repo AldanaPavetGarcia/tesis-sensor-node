@@ -164,9 +164,9 @@ Alertas (`provisioning/alerting/power-alerts.yml`):
 | Nodo sin datos con la pila baja | > 40 min sin datos y último estado `low`/`critical` | critical |
 | Panel sin tensión al mediodía | 11–15 h, `panel_v` < 1 V durante 30 min (sólo si se mide el panel) | warning |
 
-Las alertas aparecen en Grafana > Alerting. Para que lleguen a un celular hay
-que crear un *contact point* (por ejemplo Telegram) y asignarlo a la política
-de notificación; no se provisiona porque necesita credenciales de cada equipo.
+Las alertas aparecen en Grafana > Alerting. Para que lleguen al celular, el
+repo trae listo un contact point de Telegram que se activa con el token del
+bot: ver [`alertas-telegram.md`](alertas-telegram.md).
 
 ## 8. Mock
 

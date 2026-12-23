@@ -17,3 +17,5 @@ firmware/esp32-bme280/include/Secrets.h
 **/.venv/
 **/__pycache__/
 **/.pytest_cache/
+# Contact point de Telegram activado localmente (se genera con telegram.sh enable)
+infrastructure/grafana/provisioning/alerting/telegram.yml

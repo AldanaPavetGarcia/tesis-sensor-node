@@ -1,9 +1,8 @@
 # Alertas de energía del nodo meteorológico (Grafana Unified Alerting).
 #
 # Aparecen en Grafana > Alerting > Alert rules, carpeta "Tesis".
-# Para recibir avisos (Telegram, email, etc.) hay que crear un contact point
-# en Grafana y asignarlo en la política de notificación por defecto; no se
-# provisiona acá porque necesita credenciales propias de cada equipo.
+# Para recibirlas por Telegram: docs/alertas-telegram.md
+# (contact point en infrastructure/grafana/telegram/, se activa con telegram.sh).
 #
 # Cada consulta devuelve un único número: 1 = condición presente, 0 = no.
 
