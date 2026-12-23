@@ -28,7 +28,7 @@ node_power ──> Grafana: dashboard "Energía del nodo" + alertas
 
 | Qué | Conexión | Nota |
 |---|---|---|
-| R1 100 kΩ | B+ del TP4056 → GPIO35 | |
+| R1 100 kΩ | + de la pila después de SW1 (mismo punto que OUT+ y B+ del TP4056) → GPIO35 | Después del interruptor: con el nodo apagado no consume. |
 | R2 100 kΩ | GPIO35 → GND | El pin ve la mitad de la tensión de la pila. |
 | C3 100 nF (opcional) | GPIO35 → GND | Filtra el ruido del ADC. |
 | Panel (opcional) | 100 kΩ + 47 kΩ después del diodo 1N5819 → GPIO32 | Sólo si se quiere medir el panel. Activar `PANEL_SENSE_ENABLED`. |

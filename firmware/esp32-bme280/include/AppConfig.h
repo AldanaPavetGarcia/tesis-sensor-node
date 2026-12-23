@@ -53,7 +53,8 @@ inline constexpr bool POWER_MONITOR_ENABLED = true;
 inline constexpr uint32_t POWER_SAMPLE_INTERVAL_MS = 60'000;
 inline constexpr uint8_t POWER_ADC_SAMPLES = 16;
 
-// Pila: divisor 100k/100k entre B+ del TP4056 y GND -> el pin ve Vbat/2.
+// Pila: divisor 100k/100k entre el + de la pila (después de SW1, = OUT+ del
+// TP4056) y GND -> el pin ve Vbat/2.
 // GPIO35 es sólo entrada y pertenece al ADC1 (ADC2 no funciona con WiFi).
 inline constexpr int BATTERY_ADC_PIN = 35;
 inline constexpr float BATTERY_DIVIDER_RATIO = 2.0F;  // (R1 + R2) / R2

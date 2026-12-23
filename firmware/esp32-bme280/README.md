@@ -47,7 +47,7 @@ El mock BME280 utiliza el mismo esquema de mediciones, cambiando solamente
 - SDA: GPIO 21
 - SCL: GPIO 22
 - Direccion BME280: `0x76` o `0x77`
-- Divisor de la pila (100k/100k desde B+ del TP4056): GPIO 35
+- Divisor de la pila (100k/100k desde el + de la pila después de SW1): GPIO 35
 - Divisor del panel (opcional, 100k/47k): GPIO 32
 
 Los pines deben confirmarse contra la placa fisica antes de cablear.
